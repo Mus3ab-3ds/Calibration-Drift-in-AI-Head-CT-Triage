@@ -1,0 +1,347 @@
+# All settings live here. Values marked ASSUMPTION are not measurements.
+
+seed: 42
+
+label:
+  column: ICH            # decided by the user: label from this column only
+  positive: hemorrhage
+  negative: normal
+
+shift:                   # user decision 2026-11-09: scanner split
+  home_maker: TOSHIBA    # train, validation and internal test come only from this maker
+
+split:                   # brief section 4, step 1, applied inside Toshiba studies
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+paths:
+  audit_raw: data/audit_raw    # CSVs downloaded from the Kaggle audit run
+  splits: data/splits.csv
+  results: results
+  reports: reports
+
+series_rule: most_slices # user decision 3a: one series per study, the one with the most slices
+
+preprocess:              # user decision 3a, with changes
+  target_slab_mm: 5.0    # average adjacent slices, in HU, to about this thickness
+  average_below_mm: 2.5  # only series thinner than this are averaged
+  max_slabs: 48          # keep all slabs up to this; above it, evenly spaced by z-position
+  empty_tissue_threshold: 0.01  # train-split tissue values (no labels): 12% of slabs are below 0.01, then a gap up to about 0.11 at the 25th percentile
+  window_center_hu: 40   # brief section 4, step 2
+  window_width_hu: 80
+  image_size: 224
+
+model_inputs_forbidden: [batch, scanner, kernel, thickness, date]  # the image model sees pixels only
+
+head:                    # small head on frozen features; recipe chosen on validation only
+  lr_grid: [0.0001, 0.0003, 0.001, 0.003]  # final grid, amended 2026-11-09
+  k_grid: [1, 3, 5, 7, 10]
+  seeds: [0, 1, 2]
+  weight_decay: 0.0001
+  batch_size: 16
+  max_epochs: 200
+  patience: 15
+
+baseline:                # metadata-only baseline: no images
+  features_categorical: [Manufacturer, ManufacturerModelName, ConvolutionKernel]
+  features_numeric: [SliceThickness]
+  cv_folds: 5
+  n_boot: 2000
+
+simulator:               # brief section 6
+  n_cases: 2000          # project summary section 3
+  burn_in: 100           # first cases discarded, project summary section 3
+  n_seeds: 50
+  n_boot: 2000
+  readers: [1, 2, 3, 4]
+  default_readers: 2
+  utilization: [0.60, 0.70, 0.80, 0.85, 0.90, 0.95]
+  prevalence: [0.05, 0.10, 0.20, 0.30]
+  default_prevalence: 0.10
+  auc_grid: [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 0.99]  # 0.50 and 0.55 added 2026-11-09, before any H2 result
+  main_utilization: 0.85
+  # ASSUMPTIONS below, confirmed by the user 2026-11-09 and swept
+  read_time_median_min: 10.0
+  read_time_sigma: 0.5   # spread of log(read time)
+  target_time_min: 30.0  # T in "share of bleeds read within T"
+  read_time_median_sweep: [5.0, 10.0, 15.0]  # assumptions, user decision 2026-11-09
+  target_time_sweep: [15.0, 30.0, 60.0]
+
+demo:                    # local demo app only (added 2026-11-10). Changes no model, recipe, calibration or cutoff.
+  features: data/features                           # cached frozen ResNet50 features, one file per study
+  preprocess_log: data/full_run/preprocess_log.csv  # used only for the "thin series" warning
+  allowed_split: val     # demo mode refuses any study outside the validation split
+  match_tolerance: 0.0001  # app value vs saved value
+  top_slabs: 3           # slabs listed on the card
+  host: 127.0.0.1        # local only, never shared
+  port: 7860
+  # Demo studies are chosen by a fixed rule, not by hand: in each (tier, label) group below,
+  # the validation study with the median probability. Labels are used only for this choice.
+  pick_groups: [[Urgent, 1], [Uncertain, 1], [Uncertain, 0], [Routine, 0]]
+  show_banner: false     # user decisions: off 2026-11-10, on 2026-11-11 (design system), off again 2026-11-11 (user). Set true to show it
+  banner: "Research prototype. Not a medical device. Not for patient care. A high score does not prove a bleed."
+  demo_note: "Demo, illustrative, not a result"
+  tiers:                 # fixed sentence and shape per tier (wording unchanged). Colours are under design.tiers
+    Urgent:    {sentence: "Urgent: read first",            shape: "▲"}
+    Uncertain: {sentence: "Uncertain: normal queue order", shape: "◆"}
+    Routine:   {sentence: "Routine: can wait",             shape: "●"}
+  live:                  # live mode: a DICOM folder on this laptop (added 2026-11-10)
+    preprocess_source: notebooks/03_preprocess_all.py  # read_one() and process() are loaded from this file, unchanged
+    features_source: notebooks/04_features.py          # MEAN, STD and features() are loaded from this file, unchanged
+    weights_name: IMAGENET1K_V2                        # the torchvision weights used on Kaggle (04_features.py)
+    weights_file: "~/.cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth"  # local file; never downloaded by the app
+    weights_sha256_prefix: "11ad3fa6"                  # torchvision puts the hash start in the file name
+    refused_splits: [test, shifted]                    # the two sealed sets
+    note: "Live run, illustrative, not a result"
+    origin_notes:                                      # by StudyInstanceUID in data/splits.csv
+      val: ""
+      train: "Model was trained on this scan, score is optimistic"
+      outside: "Outside the studied data: score is unvalidated, not a result"
+    refusal: "Refused: this study belongs to a sealed test set. Sealed studies are never scored by this app."
+    path_hint: "D:/some_folder/study_folder"
+    start_message: "Type the path of a DICOM study folder on this laptop, then press the button. Nothing is uploaded."
+    wait_message: "Scoring on this laptop's CPU. About 10 to 20 seconds (measured 9.5 to 12 s per scan, plus about 6 s the first time)."
+  scanner:               # scanner chip on the card (added 2026-12-19). Information only: never an input to score or tier
+    label: "Scanner, read from the DICOM header"
+    demo_label: "Scanner, from data/splits.csv"
+    demo_word: "validation study"
+    missing: "not recorded"
+    other: "other"
+    training_maker: TOSHIBA  # the only maker used to train, calibrate and choose the cutoffs
+    names:                   # maker strings in data/splits.csv -> name on the card (matched ignoring case)
+      TOSHIBA: Toshiba
+      GE MEDICAL SYSTEMS: GE
+      SIEMENS: Siemens
+      Philips: Philips
+    status:
+      training: "Training scanner group"
+      not_training: "Not in the training data"
+      unknown: "Scanner group unknown"
+  worklist:              # Worklist tab (added 2026-11-11). Held in memory for one browser session; nothing written to disk
+    start_size: 10       # starting queue: validation studies only, drawn without using the label
+    seed: 42             # same value as the project seed; fixes the sample and the arrival order
+    cap: 25              # most rows the queue may hold
+    label: "Simulated arrivals, illustrative, not results"
+  required_files:        # checked at start-up; if any is missing the app shows an error page instead of crashing
+    - outputs/recipe.json
+    - outputs/platt.json
+    - outputs/head_seed0.pt
+    - outputs/head_seed1.pt
+    - outputs/head_seed2.pt
+    - outputs/logits_val_seed0.csv
+    - outputs/logits_val_seed1.csv
+    - outputs/logits_val_seed2.csv
+    - data/splits.csv
+    - data/full_run/preprocess_log.csv
+    - data/features
+    - results/h2_sweep.csv
+    - results/h2_median_sweep.csv
+    - results/sealed_headline.csv
+  projector:             # very wide screens (projectors) get the whole page enlarged, so text stays readable from a distance
+    min_width_px: 1800
+    zoom: 1.2            # 1920 / 1.2 = 1600 page pixels, the layout's full width below
+  motion:                # gentle motion in the app (added 2026-11-22; DESIGN_SYSTEM.md said no animation: user asked for a more engaging UI)
+    enabled: true        # false = no motion at all; computers set to "reduce motion" never get it either
+    rise_ms: 450         # panels rise in when they appear
+    stagger_ms: 70       # delay between panels in a column
+    draw_ms: 900         # chart lines draw in
+    sweep_ms: 900        # probability dial needle sweeps to its value
+  hero:                  # top band of the page (added 2026-11-22)
+    pitch: "What happens to an AI triage score when the scanner changes? Open a study, run a simulated queue, and see the project's saved results."
+    kpi_note: "Saved results: see the Findings tab"
+  dial:                  # probability dial on each card
+    width: 340
+    height: 210
+    radius: 130
+    thickness: 30
+  layout:                # full-screen layout (added 2026-11-17)
+    max_width_px: 1600   # page width on large screens (it fills smaller screens)
+    side_margin_vw: 2    # gap at the screen edges
+    two_columns_from_px: 1000   # report card splits into facts (left) and graphs (right) when it is at least this wide
+    lab_controls_min_px: 340    # Queue lab: slider column width before it wraps under the chart
+  queue_lab:             # Queue lab tab (added 2026-11-17). Runs src/simulate_queue.py run_cell, the project's own simulator
+    # Slider ranges cover the preregistered sweep; defaults are the simulator's main setting (simulator: section)
+    utilization: {min: 0.60, max: 0.95, step: 0.05}
+    readers: {min: 1, max: 4, step: 1}
+    median_read_min: {min: 5, max: 15, step: 1}
+    prevalence_pct: {min: 5, max: 30, step: 5}
+    auc: {min: 0.50, max: 0.99, step: 0.01, default: 0.80}   # the point read out on the curve
+    match_tolerance: 1.0e-9   # a live run of a saved setting must reproduce results/h2_sweep.csv to this tolerance
+    cache_size: 4096          # simulated cells kept in memory while the app runs (nothing written to disk)
+    label: "Simulation with assumed values"
+  upload:                # Live mode upload box (added 2026-11-11)
+    temp_dir: "D:/cd_upload_tmp"   # outside the repo; Gradio's upload cache and the unzip folder live here and are emptied after each score
+    max_unzipped_mb: 600           # largest study in the data is about 450 MB unzipped (884 slices); a ZIP that unpacks to more is refused
+    min_files: 2                   # one file is not a series
+    delete_cache_s: 600            # Gradio also clears uploads older than this (files left by an upload that was never scored)
+    image_extensions: [.jpg, .jpeg, .png, .bmp, .gif, .tif, .tiff, .webp]
+    picture_message: "This needs a full DICOM series (a folder or ZIP of one study), not a picture."
+  screenshot:            # app/make_screenshots.py and app/make_live_screenshot.py
+    card_width: 760
+    width: 2408          # 3 cards + margins
+    height: 2400         # cropped afterwards, below the footer strip
+    timeout_s: 120
+    attempts: 3          # Edge sometimes exits before writing the picture
+    poll_s: 1            # how often to look for the picture while Edge writes it
+    crop_margin_px: 32   # page kept below the footer strip
+    crop_tolerance: 6    # how close a pixel must be to the footer's start colour
+    browser_paths:
+      - "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+      - "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
+      - "C:/Program Files/Google/Chrome/Application/chrome.exe"
+
+design:                  # poster look for the app (DESIGN_SYSTEM.md, added 2026-11-11). Colours, fonts, sizes and shapes only.
+  source: DESIGN_SYSTEM.md
+  fonts:
+    heading_family: Outfit                        # headings, tier words, big numbers, pills
+    heading_file: app/assets/fonts/Outfit-Bold.ttf  # loaded from this local file (no internet); licence: Outfit-OFL.txt beside it
+    body_stack: [Inter, "Segoe UI", system-ui, Arial, sans-serif]  # Inter is not installed on this laptop, so Segoe UI is used
+    symbol_stack: ["Segoe UI Symbol", "Segoe UI", sans-serif]      # Outfit has no ▲ ◆ ● glyphs
+  sizes_px: {page_title: 30, panel_title: 22, pill: 18, tier_word: 34, number: 48, body: 16, caption: 14}
+  colors:
+    page_bg_1: "#EEF5F8"
+    page_bg_2: "#E1ECF2"
+    page_bg_3: "#DBE9F0"
+    panel: "#FFFFFF"
+    panel_border: "#1B7D97"
+    panel_soft: "#F4F9FB"
+    header_1: "#0B2A45"
+    header_2: "#0F5A74"
+    header_3: "#1B8AA6"
+    navy: "#0B1B3A"
+    text: "#1C2B34"
+    text_2: "#26414F"
+    rule: "#D9E6EC"
+    pill_bg: "#EAF6F9"
+    pill_border: "#0F5A74"
+    table_head: "#0F5A74"
+    table_even_row: "#F1F7FA"
+    axis: "#9FB4C0"
+    note_bg: "#FFF6E2"
+    note_bar: "#F2A92F"
+    note_text: "#5A3D00"
+    illustrative: "#9A3412"
+    on_dark: "#FFFFFF"     # white text on the title bar, table head, footer and button
+  gradients:               # the only gradients allowed: page background, panel title bar, footer strip
+    page:   {angle_deg: 135, stops: [page_bg_1, page_bg_2, page_bg_3]}
+    header: {angle_deg: 90,  stops: [header_1, header_2, header_3]}
+    footer: {angle_deg: 90,  stops: [header_1, header_2, header_1]}
+  tiers:                   # same as the poster queue figure. Routine is blue; no green anywhere
+    Routine:   {fill: "#2A6FA8", glyph: "#FFFFFF", soft: "#EAF2FA", text: "#2A6FA8"}
+    Uncertain: {fill: "#F2A92F", glyph: "#1B1300", soft: "#FFF6E2", text: "#8A5200"}
+    Urgent:    {fill: "#C2381F", glyph: "#FFFFFF", soft: "#FDECEA", text: "#C2381F"}
+  shape:
+    panel_border_px: 2
+    panel_radius_px: 16
+    panel_shadow: "0 6px 20px rgba(11, 27, 58, 0.10)"
+    title_bar_padding_px: 12
+    title_text_span: 0.6   # title-bar text stays in the middle 60%: the light end of the gradient (#1B8AA6) is only 4.01:1 with white
+    pill_border_px: 2
+    note_bar_px: 6
+    note_radius_px: 8
+    tier_mark_px: 52
+    tier_mark_radius_ratio: 0.1923  # 5 of 26, as on the poster legend
+    small_mark_px: 18      # tier marks under the probability bar
+    bar_height_px: 32
+    bar_marker_px: 6
+    grid_px: 8
+    gap_px: 16
+  text:
+    page_title: "Calibration Drift: report card"
+    top_pill: "Research prototype"
+    picture_label: "Illustrative, not results"
+    footer: "Calibration Drift in AI Head-CT Triage"
+    panels: {study: "Study", tier: "Triage tier", scores: "Scores", slabs: "Top {n} slabs", profile: "Slab score profile", context: "Among the validation studies", bar: "Where this probability sits"}
+  chart:                   # inline SVG charts (app/charts.py). Units are SVG pixels at the card's inner width
+    width: 724
+    profile_height: 220
+    margin_left: 48
+    margin_right: 8
+    margin_top: 12
+    margin_bottom: 30
+    tick_gap: 8
+    bar_gap: 3
+    min_bar_px: 2          # a slab score near zero still shows a thin bar
+    swatch_px: 14
+    lab_height: 400        # Queue lab wait-time chart
+    context_height: 230    # score-in-context histogram on each card
+    context_bins: 20
+    forest_label_w: 250    # room for row names in interval charts
+    forest_row_h: 64
+    bars_height: 330
+    reliability_height: 380
+    reliability_bins: 5    # validation reliability diagram: 79 studies, so few bins with enough studies each
+  min_contrast: 4.5        # WCAG AA for normal text; every text pair must pass
+
+presentation:            # ISEF talk deck (presentation/build_deck.py, added 2026-11-16). Reads results/, never computes on sealed data
+  out: presentation/Calibration_Drift_ISEF.pptx
+  notes_out: presentation/speaker_notes.md
+  numbers_out: presentation/deck_numbers.csv     # every number on a slide, with its source file
+  preview_dir: presentation/preview              # PNGs exported by PowerPoint
+  width_in: 13.333
+  height_in: 7.5
+  fonts: {heading: Outfit, body: "Segoe UI"}     # Outfit: install app/assets/fonts/Outfit-Bold.ttf on the presenting laptop
+  size_pt: {title: 36, subtitle: 26, body: 24, big: 44, figure: 16, small: 14}  # body text >= 24, figure text >= 14
+  min_body_pt: 24
+  min_figure_pt: 14
+  accent: "#F07139"      # ISEF orange from the poster; only for shapes and large text on navy (2.9:1 on white)
+  transition_speed: fast # fade between slides (fallback for PowerPoint without Morph)
+  morph_ms: 1000         # Morph transition length
+  effect_ms: {fade: 400, wipe: 500, appear: 1}   # every build effect 0.3 to 0.6 s
+  queue_demo:            # slide "queue": 10 simulated arrivals, illustrative, not results
+    seed: 42
+    n: 10
+    prevalence: 0.3      # raised from 10% so the 10 boxes show some simulated bleeds; labelled illustrative
+    auc: 0.80            # illustrative AI quality, near this model's AUC
+  h2_setting: {utilization: 0.85, readers: 2, prevalence: 0.1, median_read_min: 10.0}  # preregistered main setting
+  seconds_per_slide: [20, 30, 30, 30, 25, 40, 25, 35, 30, 30, 35, 25, 35, 30, 30, 25]   # 16 main slides, about 7.5 minutes
+  html:                  # HTML deck (presentation/build_html_deck.py, added 2026-11-17): 10 main slides + 4 backup, offline, one file
+    out: presentation/Calibration_Drift_ISEF.html
+    notes_out: presentation/speaker_notes_html.md
+    numbers_out: presentation/html_deck_numbers.csv
+    preview_dir: presentation/preview_html
+    stage: {width: 1920, height: 1080}           # slide pixels; scaled to the screen
+    px: {title: 60, body: 48, lead: 52, big: 120, figure: 30, small: 28}  # body >= 48 px (= 24 pt on a 13.33 in slide), figures >= 28 px (14 pt)
+    min_body_px: 48
+    min_figure_px: 28
+    slide_ms: 650        # slide-to-slide transition
+    seconds_per_slide: [25, 45, 35, 35, 60, 45, 50, 45, 60, 40]   # 10 main slides, about 7.3 minutes
+
+video:                   # explainer video (video/make_video.py, added 2026-12-13). All local: offline Windows voice, bundled ffmpeg
+  width: 1920
+  height: 1080
+  fps: 25
+  debug_port: 9333       # Edge remote-debugging port used to drive the app for recording (local only)
+  live_study: "D:/Meow/cd_live_tmp/studies/1.2.643.5.1.13.13.12.2.77.8252.00121101020907090306091306090015"  # a validation study (never a sealed one)
+  lab_bleed_pct: 15      # Queue lab recording: a setting the project did not save, so it runs live
+  lab_median_min: 13
+  voice: "Microsoft Zira Desktop"
+  voice_rate: -1         # Windows voice speed, -10 (slow) to 10 (fast)
+  pause_s: 0.7           # silence after each scene
+  out: video/Calibration_Drift_explainer.mp4
+
+deck:                    # 9-slide ISEF deck (deck/build/*.py, added 2026-12-14). Reads results/ only; never computes on sealed data
+  dir: deck
+  out_html: deck/index.html
+  out_pdf: deck/deck.pdf
+  out_pptx: deck/deck.pptx
+  stage: {width: 1920, height: 1080}           # slide pixels; scaled as one unit to any screen
+  px: {title: 64, lead: 44, body: 38, small: 30, figure: 28, big: 128, tile: 112}  # nothing below 28 px (= 14 pt)
+  min_px: 28
+  team: ["Mohamed Khalifa", "Magdy Mohamed"]
+  code: ENBM-13
+  github: "https://github.com/Mus3ab-3ds/Calibration-Drift-in-AI-Head-CT-Triage"   # repo home page (user, 2026-12-14); QR drawn offline with segno
+  reviewer_line: "Reviewed by a biomedical engineer, who signed a letter of support"  # letter: Downloads/Recommendation_Letter.pdf (signed); name not shown (user)
+  seconds_per_slide: [20, 35, 35, 30, 30, 40, 40, 35, 20]   # about 4.8 minutes
+  anim_ms: {slide: 600, reveal: 450, stagger: 140, count: 1400, draw: 1600, queue: 2600}
+  capture:               # real app screenshots, demo mode only (saved validation studies), Edge headless via DevTools
+    debug_port: 9334
+    css_width: 1440
+    css_height: 1000
+    scale: 2             # capture at 2x
+    keep_id_chars: 8     # study IDs masked to the last 8 characters
+    demo_study_label: "Study A"
+  queue_demo:            # slide 7 queue picture: hand-placed tokens, illustrative, not results
+    order: [N, N, B, N, N, N, B, N, N, N]   # arrival order; B = simulated bleed
+    ai_order: [2, 0, 6, 1, 3, 4, 5, 7, 8, 9]  # arrival index now at each position; one bleed first, the other third (an imperfect AI)

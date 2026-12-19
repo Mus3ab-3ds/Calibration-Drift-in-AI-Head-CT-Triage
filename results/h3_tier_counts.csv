@@ -1,0 +1,10 @@
+scores,tier,studies,bleeds,bleed_share_in_tier
+B0 internal,Urgent,18,14,0.778
+B0 internal,Uncertain,50,15,0.3
+B0 internal,Routine,10,2,0.2
+B1 shifted raw,Urgent,108,78,0.722
+B1 shifted raw,Uncertain,61,26,0.426
+B1 shifted raw,Routine,6,0,0.0
+B2 shifted recalibrated,Urgent,84,66,0.786
+B2 shifted recalibrated,Uncertain,89,38,0.427
+B2 shifted recalibrated,Routine,2,0,0.0

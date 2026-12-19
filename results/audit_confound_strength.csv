@@ -1,0 +1,6 @@
+variable,values,cramers_v,chi2_p
+Scanner maker,4,0.211,1e-06
+Scanner model,11,0.242,1.6e-05
+Kernel,20,0.433,4.9e-20
+Slice thickness,5,0.259,2.3e-10
+Tube voltage (kVp),5,0.055,0.72

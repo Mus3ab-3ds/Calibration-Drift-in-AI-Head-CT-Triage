@@ -1,0 +1,38 @@
+ManufacturerModelName,ConvolutionKernel,thickness_group,bleeds,studies,normals,both_classes
+Aquilion Prime SP,FC23,1 to <1.5 mm,29,168,139,True
+Aquilion Prime SP,FC26,<1 mm,72,140,68,True
+Aquilion PRIME,FC23,<1 mm,18,55,37,True
+Revolution EVO,SOFT,<1 mm,39,55,16,True
+SOMATOM Perspective,J30s,1 to <1.5 mm,24,40,16,True
+Aquilion Prime SP,FC26,1 to <1.5 mm,13,34,21,True
+Aquilion,FC62,<1 mm,6,29,23,True
+Aquilion,FC68,<1 mm,14,22,8,True
+Aquilion PRIME,FC68,<1 mm,15,15,0,False
+SOMATOM Perspective,J40s,1.5 to <2.5 mm,1,14,13,True
+Ingenuity CT,UB,1 to <1.5 mm,8,11,3,True
+Aquilion PRIME,FC62,<1 mm,4,8,4,True
+iCT 256,UB,1.5 to <2.5 mm,4,8,4,True
+Aquilion Prime SP,FC62,<1 mm,7,7,0,False
+Aquilion PRIME,FC64,<1 mm,3,7,4,True
+Sensation 40,H31s,1 to <1.5 mm,5,7,2,True
+Aquilion,FC68,1 to <1.5 mm,5,6,1,True
+Revolution EVO,STANDARD,2.5 to <3.5 mm,5,6,1,True
+Revolution EVO,STANDARD,1 to <1.5 mm,4,6,2,True
+SOMATOM Perspective,"['J37s', '4']",1 to <1.5 mm,5,6,1,True
+Aquilion Prime SP,FC21,<1 mm,4,6,2,True
+Revolution EVO,STANDARD,<1 mm,2,5,3,True
+SOMATOM Perspective,J37s,1.5 to <2.5 mm,0,4,4,False
+Aquilion PRIME,FC68,>=3.5 mm,0,4,4,False
+Aquilion Prime SP,FC30,1 to <1.5 mm,0,3,3,False
+Optima CT660,STANDARD,<1 mm,2,3,1,True
+BrightSpeed,STANDARD,<1 mm,2,3,1,True
+SOMATOM Perspective,J45s,1.5 to <2.5 mm,0,2,2,False
+Optima CT660,STANDARD,1 to <1.5 mm,1,2,1,True
+Aquilion PRIME,FC68,1 to <1.5 mm,1,2,1,True
+Aquilion,FC43,<1 mm,1,1,0,False
+Aquilion,FC68,>=3.5 mm,1,1,0,False
+Aquilion PRIME,FC43,<1 mm,1,1,0,False
+Aquilion Prime SP,FC43,1 to <1.5 mm,1,1,0,False
+Revolution HD,STANDARD,<1 mm,1,1,0,False
+SOMATOM Perspective,J37s,1 to <1.5 mm,0,1,1,False
+Sensation 40,H70h,<1 mm,1,1,0,False

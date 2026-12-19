@@ -1,0 +1,25 @@
+level,group,bleeds,normals,auc
+model | kernel | thickness,Aquilion PRIME | FC23 | <1 mm,2,4,not evaluable
+model | kernel | thickness,Aquilion PRIME | FC62 | <1 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion PRIME | FC64 | <1 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion PRIME | FC68 | <1 mm,2,0,not evaluable
+model | kernel | thickness,Aquilion PRIME | FC68 | >=3.5 mm,0,2,not evaluable
+model | kernel | thickness,Aquilion PRIME | unknown | <1 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion Prime SP | FC21 | <1 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion Prime SP | FC23 | 1 to <1.5 mm,4,25,not evaluable
+model | kernel | thickness,Aquilion Prime SP | FC26 | 1 to <1.5 mm,2,7,not evaluable
+model | kernel | thickness,Aquilion Prime SP | FC26 | <1 mm,12,7,"0.798 [0.511, 1.000]"
+model | kernel | thickness,Aquilion Prime SP | FC62 | <1 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion | FC62 | <1 mm,1,2,not evaluable
+model | kernel | thickness,Aquilion | FC68 | 1 to <1.5 mm,1,0,not evaluable
+model | kernel | thickness,Aquilion | FC68 | <1 mm,2,0,not evaluable
+kernel,FC21,1,0,not evaluable
+kernel,FC23,6,29,"0.540 [0.167, 0.900]"
+kernel,FC26,14,14,"0.796 [0.600, 0.959]"
+kernel,FC62,3,2,not evaluable
+kernel,FC64,1,0,not evaluable
+kernel,FC68,5,2,not evaluable
+kernel,unknown,1,0,not evaluable
+model,Aquilion,4,2,not evaluable
+model,Aquilion PRIME,7,6,"0.667 [0.286, 1.000]"
+model,Aquilion Prime SP,20,39,"0.845 [0.728, 0.942]"

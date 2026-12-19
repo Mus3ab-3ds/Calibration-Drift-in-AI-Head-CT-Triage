@@ -1,0 +1,9 @@
+maker,hemorrhage,0_100,100_200,200_300,300_400,400_500,500_600,600_700,700_800
+GE MEDICAL SYSTEMS,bleed,4,0,0,0,0,10,18,24
+GE MEDICAL SYSTEMS,normal,0,8,4,10,3,0,0,0
+Philips,bleed,0,0,0,0,0,5,2,5
+Philips,normal,0,1,2,1,3,0,0,0
+SIEMENS,bleed,3,0,0,0,0,12,12,9
+SIEMENS,normal,0,8,12,11,8,0,0,0
+TOSHIBA,bleed,5,0,0,0,0,73,66,62
+TOSHIBA,normal,0,80,77,78,83,0,0,0

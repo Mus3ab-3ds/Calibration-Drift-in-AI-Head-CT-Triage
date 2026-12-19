@@ -1,0 +1,30 @@
+batch,hemorrhage,Comment,n
+0_100,1,(none),11
+0_100,1,Movement in study,1
+100_200,0,(none),87
+100_200,0,Movement in study,9
+100_200,0,missing report,1
+200_300,0,(none),90
+200_300,0,Movement,4
+200_300,0,Strong movement,1
+300_400,0,(none),87
+300_400,0,Movement in study,11
+300_400,0,Study without info,1
+300_400,0,Strong movement in study,1
+400_500,0,(none),89
+400_500,0,Move,4
+400_500,0,Move | Movement in study,2
+400_500,0,Strong movement,1
+400_500,0,Study without report,1
+500_600,1,(none),93
+500_600,1,Move,4
+500_600,1,Move | Movement in study,1
+500_600,1,Move | Strong movement,1
+500_600,1,Movement in study,1
+600_700,1,(none),87
+600_700,1,Study with movement,10
+600_700,1,Study without report,1
+700_800,1,(none),92
+700_800,1,Artefact on study,5
+700_800,1,Study without report,2
+700_800,1,Artefact on study | Strong movement,1

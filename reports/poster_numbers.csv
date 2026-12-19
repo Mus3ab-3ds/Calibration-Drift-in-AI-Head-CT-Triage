@@ -1,0 +1,79 @@
+poster_number,value,source_file,script
+"Internal test AUC (Toshiba, n=78)","0.816 [0.707, 0.919]",results/sealed_headline.csv,src/evaluate_sealed.py
+"Shifted set AUC (GE/Siemens/Philips, n=175)","0.767 [0.693, 0.830]",results/sealed_headline.csv,src/evaluate_sealed.py
+AUC drop internal - shifted (H1),"0.049 [-0.082, 0.171]",results/sealed_h1.csv,src/evaluate_sealed.py
+ECE internal / shifted,0.157 / 0.125,results/sealed_headline.csv,src/evaluate_sealed.py
+Metadata-only baseline AUC (internal),"0.813 [0.708, 0.904]",results/sealed_baseline.csv,src/evaluate_sealed.py
+Image minus baseline AUC (internal),"0.003 [-0.104, 0.115]",results/sealed_baseline.csv,src/evaluate_sealed.py
+Pooled within-group AUC (internal),"0.755 [0.554, 0.926]",results/sealed_baseline.csv,src/evaluate_sealed.py
+Shifted ECE after cross-fitted Platt,"0.065 [0.052, 0.146]",results/sealed_shift_calibration.csv,src/evaluate_sealed.py
+Seed AUC spread internal (min-max),0.807-0.819,results/sealed_seed_auc.csv,src/evaluate_sealed.py
+Studies used / excluded,"699 used; 12 report exclusions, 1 neck study; 88 repeated IDs removed",reports/data_audit.md,src/audit.py
+"H2 break-even AUC, main setting (util 0.85, 2 readers, 10% bleeds)",0.60,results/h2_break_even.csv,src/simulate_queue.py
+H2 break-even AUC range over all settings,0.50-0.65,results/h2_break_even.csv,src/simulate_queue.py
+"Bleed P95 wait, FIFO, main setting (simulated, assumptions)",61.6 min,results/h2_sweep.csv,src/simulate_queue.py
+Bleed P95 change at AUC 0.80 vs FIFO (simulated),"-41.2 min [-46.6, -36.2]",results/h2_sweep.csv,src/simulate_queue.py
+Bleed P95 change at AUC 0.50 (random order) vs FIFO (simulated),"+22.3 min [10.9, 37.4]",results/h2_sweep.csv,src/simulate_queue.py
+H3 tier cutoffs (validation Platt probability),Routine < 0.149; Urgent >= 0.612,results/h3_tier_counts.csv,src/simulate_h3.py
+"H3 B0 / B1 / B2, main setting (P95 bleed wait reduction vs FIFO, simulated)",21.6 / 23.2 / 13.3 min,results/h3_main.csv,src/simulate_h3.py
+H3 L = B0 - B1 (benefit lost to shift),"-1.6 min [-5.0, 1.8]: not above 0, H3 untestable",results/h3_main.csv,src/simulate_h3.py
+H3 B2 - B1 (effect of recalibration on triage benefit),"-9.9 min [-12.3, -7.7]",results/h3_main.csv,src/simulate_h3.py
+"Post-hoc: raw-score sorting benefit, internal / shifted (main setting)",36.2 / 34.5 min,results/posthoc_policies.csv,src/posthoc_policies.py
+"Post-hoc: tiered benefit, internal / shifted (validation calibration)",21.6 / 23.2 min,results/posthoc_policies.csv,src/posthoc_policies.py
+Post-hoc: shifted tiered with recalibration + re-derived cutoffs,"26.8 min [22.2, 31.7]; +3.6 [0.6, 7.0] vs validation tiers",results/posthoc_policies.csv,src/posthoc_policies.py
+Contrast described in reports: bleeds / normals,35/310 (11.3%) / 18/389 (4.6%),results/contrast_flags.csv,src/contrast_check.py
+Post-hoc AUC without contrast studies: internal / shifted,0.803 / 0.756,results/posthoc_auc_without_contrast.csv,"(inline post-hoc script, see decision log)"
+Leave-one-maker-out held-out AUC: GE / Siemens / Philips / Toshiba,0.760 / 0.785 / 0.821 / 0.764,results/leave_one_maker_out.csv,src/leave_one_maker_out.py
+Post-hoc AUC without neck slabs: internal / shifted,0.825 / 0.788,results/posthoc_neck_sensitivity.csv,src/neck_sensitivity.py
+"Demo card A (validation study ...06090015; illustrative, not a result): score / probability / tier",2.63 / 0.79 / Urgent,results/demo_match_check.csv,src/infer_study.py
+"Demo card B (validation study ...01131504; illustrative, not a result): score / probability / tier",1.04 / 0.45 / Uncertain,results/demo_match_check.csv,src/infer_study.py
+"Demo card C (validation study ...00120714; illustrative, not a result): score / probability / tier",0.43 / 0.31 / Uncertain,results/demo_match_check.csv,src/infer_study.py
+"Demo card D (validation study ...01001413; illustrative, not a result): score / probability / tier",-1.21 / 0.08 / Routine,results/demo_match_check.csv,src/infer_study.py
+Deck: Table 1 Train: studies / bleeds / normals / bleed %,367 / 144 / 223 / 39.2,results/audit_per_split.csv,presentation/build_deck.py
+Deck: Table 1 Validation: studies / bleeds / normals / bleed %,79 / 31 / 48 / 39.2,results/audit_per_split.csv,presentation/build_deck.py
+Deck: Table 1 Internal test: studies / bleeds / normals / bleed %,78 / 31 / 47 / 39.7,results/audit_per_split.csv,presentation/build_deck.py
+Deck: Table 1 Shifted test: studies / bleeds / normals / bleed %,175 / 104 / 71 / 59.4,results/audit_per_split.csv,presentation/build_deck.py
+Deck: Table 1 total: studies / bleeds / normals / bleed %,699 / 310 / 389 / 44.3,results/audit_per_split.csv (sum of rows),presentation/build_deck.py
+Deck: Shifted set studies by maker: GE / Siemens / Philips,81 / 75 / 19,"data/splits.csv (maker column, counts only)",presentation/build_deck.py
+Deck: internal ece,"0.157 [0.122, 0.254]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: internal slope,"0.869 [0.391, 2.059]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: internal brier,"0.170 [0.122, 0.219]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: internal sens_at_90spec,"0.677 [0.121, 0.886]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: internal intercept,"-0.091 [-0.647, 0.646]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: shifted ece,"0.125 [0.085, 0.194]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: shifted slope,"0.709 [0.501, 0.974]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: shifted brier,"0.200 [0.167, 0.237]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: shifted sens_at_90spec,"0.442 [0.296, 0.615]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: shifted intercept,"-0.253 [-0.656, 0.117]",results/sealed_headline.csv,presentation/build_deck.py
+Deck: ECE rise shifted - internal (H1),"-0.032 [-0.131, 0.041]",results/sealed_h1.csv,presentation/build_deck.py
+Deck: Shifted cross-fitted Platt: slope,"0.956 [0.671, 1.323]",results/sealed_shift_calibration.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.50 (min, simulated)","22.3 [10.9, 37.4]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.55 (min, simulated)","3.3 [-2.3, 9.5]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.60 (min, simulated)","-8.1 [-13.6, -2.7]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.65 (min, simulated)","-19.4 [-24.5, -14.4]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.70 (min, simulated)","-28.7 [-33.8, -24.0]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.75 (min, simulated)","-35.9 [-40.9, -31.2]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.80 (min, simulated)","-41.2 [-46.6, -36.2]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.85 (min, simulated)","-44.6 [-50.3, -39.3]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.90 (min, simulated)","-47.9 [-53.6, -42.6]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.95 (min, simulated)","-49.6 [-55.5, -44.3]",results/h2_sweep.csv,presentation/build_deck.py
+"Deck: H2 main setting: P95 bleed wait change vs FIFO at AUC 0.99 (min, simulated)","-50.6 [-56.4, -45.2]",results/h2_sweep.csv,presentation/build_deck.py
+Deck: H3 L = B0 - B1,"-1.6 [-5.0, 1.8]",results/h3_main.csv,presentation/build_deck.py
+Deck: H3 B2 - B1,"-9.9 [-12.3, -7.7]",results/h3_main.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: internal: raw-score sort (min, simulated)","36.2 [31.1, 41.8]",results/posthoc_policies.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: internal: tiered (min, simulated)","21.6 [17.8, 25.9]",results/posthoc_policies.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: shifted: raw-score sort (min, simulated)","34.5 [29.0, 40.3]",results/posthoc_policies.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: shifted: tiered, validation calibration (min, simulated)","23.2 [19.3, 27.4]",results/posthoc_policies.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: shifted: tiered, recalibrated (H3 B2) (min, simulated)","13.3 [10.1, 17.1]",results/posthoc_policies.csv,presentation/build_deck.py
+"Deck: Post-hoc benefit, main setting: shifted: tiered, recalibrated + re-derived cutoffs (post-hoc) (min, simulated)","26.8 [22.2, 31.7]",results/posthoc_policies.csv,presentation/build_deck.py
+Deck: Post-hoc leave-one-maker-out AUC: GE MEDICAL SYSTEMS,"0.760 [0.646, 0.861]",results/leave_one_maker_out.csv,presentation/build_deck.py
+Deck: Post-hoc leave-one-maker-out AUC: Philips,"0.821 [0.577, 1.000]",results/leave_one_maker_out.csv,presentation/build_deck.py
+Deck: Post-hoc leave-one-maker-out AUC: SIEMENS,"0.785 [0.671, 0.883]",results/leave_one_maker_out.csv,presentation/build_deck.py
+Deck: Post-hoc leave-one-maker-out AUC: TOSHIBA,"0.764 [0.723, 0.805]",results/leave_one_maker_out.csv,presentation/build_deck.py
+Deck: Post-hoc AUC without contrast studies: internal,"0.803 [0.684, 0.916]",results/posthoc_auc_without_contrast.csv,presentation/build_deck.py
+Deck: Post-hoc AUC without neck slabs: internal,"0.825 [0.717, 0.925]",results/posthoc_neck_sensitivity.csv,presentation/build_deck.py
+Deck: Post-hoc AUC without contrast studies: shifted,"0.756 [0.684, 0.826]",results/posthoc_auc_without_contrast.csv,presentation/build_deck.py
+Deck: Post-hoc AUC without neck slabs: shifted,"0.788 [0.716, 0.852]",results/posthoc_neck_sensitivity.csv,presentation/build_deck.py
+Deck: Platt scale,0.9637,outputs/platt.json,presentation/build_deck.py
+Deck: Platt bias,-1.2092,outputs/platt.json,presentation/build_deck.py
+Deck: Frozen ResNet50 numbers per slab,2048,data/features/*.npz (feature array width),presentation/build_deck.py

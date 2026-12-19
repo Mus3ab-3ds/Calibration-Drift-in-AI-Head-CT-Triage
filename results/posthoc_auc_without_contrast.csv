@@ -1,0 +1,3 @@
+set,all_auc,studies_without_contrast,auc_without_contrast
+internal,0.816,75,"0.803 [0.684, 0.916]"
+shifted,0.767,155,"0.756 [0.684, 0.826]"

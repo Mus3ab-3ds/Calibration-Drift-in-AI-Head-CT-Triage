@@ -1,0 +1,543 @@
+1
+00:00:00,000 --> 00:00:05,482
+A person has a bleed in their brain, and their scan is sitting in a queue.
+
+2
+00:00:05,482 --> 00:00:10,964
+Hospitals now use artificial intelligence to move such scans to the front.
+
+3
+00:00:10,964 --> 00:00:16,521
+But an AI trained on one kind of scanner can behave differently on another.
+
+4
+00:00:16,521 --> 00:00:27,263
+This video explains my research project: what I measured, every number I found, what each number means, and the machine learning ideas behind it.
+
+5
+00:00:27,263 --> 00:00:30,078
+It is a research and simulation study.
+
+6
+00:00:30,078 --> 00:00:34,449
+It is not a medical device, and it is not for patient care.
+
+7
+00:00:35,149 --> 00:00:38,459
+Normally scans are read in arrival order.
+
+8
+00:00:38,459 --> 00:00:42,254
+This is called first in, first out, or F I F O.
+
+9
+00:00:42,254 --> 00:00:47,906
+If a bleed arrives behind seven other scans, it waits for all of them.
+
+10
+00:00:47,906 --> 00:00:51,540
+Triage means deciding who is looked at first.
+
+11
+00:00:51,540 --> 00:00:58,968
+An AI triage tool gives every scan a score, and the scans with high scores move up the list.
+
+12
+00:00:58,968 --> 00:01:08,819
+The risk I study is this: the tool is tested at one site, then installed at another, with different scanners and settings.
+
+13
+00:01:08,819 --> 00:01:10,515
+Two things can drift.
+
+14
+00:01:10,515 --> 00:01:18,589
+The ranking can get worse, and the confidence, meaning the percentages it reports, can become wrong.
+
+15
+00:01:18,589 --> 00:01:21,012
+I call that calibration drift.
+
+16
+00:01:21,712 --> 00:01:28,925
+I wrote three hypotheses down, with pass or fail rules, before I looked at any test result.
+
+17
+00:01:28,925 --> 00:01:34,790
+This is called preregistration, and it stops me from moving the goalposts.
+
+18
+00:01:34,790 --> 00:01:42,320
+Hypothesis one: on scanners the AI never saw, the ranking falls and the calibration gets worse.
+
+19
+00:01:42,320 --> 00:01:52,386
+Hypothesis two: in a simulated hospital, AI ordering only beats first come first served above a break-even level of AI quality.
+
+20
+00:01:52,386 --> 00:02:01,025
+Hypothesis three, which is exploratory: repairing the calibration on the new scanners wins back lost benefit.
+
+21
+00:02:01,725 --> 00:02:13,660
+The data is six hundred ninety nine head C T studies from one Moscow dataset, after I removed repeated scans and studies whose labels the reports contradicted.
+
+22
+00:02:13,660 --> 00:02:15,911
+I split them by scanner maker.
+
+23
+00:02:15,911 --> 00:02:28,821
+Training, validation and internal test come only from Toshiba: three hundred sixty seven for training, seventy nine for validation, and seventy eight for the internal test.
+
+24
+00:02:28,821 --> 00:02:39,480
+The shifted set is every study from G E, Siemens and Philips scanners, one hundred seventy five studies, and it is never used to fit anything.
+
+25
+00:02:39,480 --> 00:02:41,281
+Each split plays a role.
+
+26
+00:02:41,281 --> 00:02:43,308
+Training teaches the model.
+
+27
+00:02:43,308 --> 00:02:48,562
+Validation is where I make every choice, such as settings and cutoffs.
+
+28
+00:02:48,562 --> 00:02:56,593
+The two test sets are sealed: I scored each exactly once, at the very end, so the result is an honest exam.
+
+29
+00:02:56,593 --> 00:03:04,099
+The bleed rate is thirty nine percent in the Toshiba data and fifty nine percent in the shifted set.
+
+30
+00:03:04,099 --> 00:03:09,428
+That difference matters later, because it also moves the probabilities.
+
+31
+00:03:10,128 --> 00:03:13,112
+Here is how one scan becomes a result.
+
+32
+00:03:13,112 --> 00:03:16,645
+First I keep the series with the most slices.
+
+33
+00:03:16,645 --> 00:03:24,260
+Pixels are converted to Hounsfield units, the physical density scale of C T, where water is zero.
+
+34
+00:03:24,260 --> 00:03:29,128
+Thin slices are averaged into slabs of about five millimetres.
+
+35
+00:03:29,128 --> 00:03:41,768
+Then I apply the brain window: centre forty, width eighty, so densities from zero to eighty are stretched to black through white, and everything else is clipped.
+
+36
+00:03:41,768 --> 00:03:47,656
+Each slab is resized to two hundred twenty four by two hundred twenty four.
+
+37
+00:03:47,656 --> 00:03:55,507
+Slabs with almost no tissue, under one percent, are dropped, and at most forty eight slabs are kept.
+
+38
+00:03:55,507 --> 00:03:57,862
+Only pixels go into the model.
+
+39
+00:03:57,862 --> 00:04:01,945
+Scanner name, kernel and thickness are never inputs.
+
+40
+00:04:02,645 --> 00:04:04,496
+Now the machine learning.
+
+41
+00:04:04,496 --> 00:04:12,343
+A ResNet fifty is a neural network with fifty layers, already trained on millions of everyday photographs.
+
+42
+00:04:12,343 --> 00:04:16,563
+I use it frozen, which means its weights are not changed.
+
+43
+00:04:16,563 --> 00:04:26,706
+This is called transfer learning: it turns each slab into a vector of two thousand forty eight numbers that describe its visual patterns.
+
+44
+00:04:26,706 --> 00:04:29,371
+It never saw a C T scan in training.
+
+45
+00:04:29,371 --> 00:04:32,184
+On top I train one small linear layer.
+
+46
+00:04:32,184 --> 00:04:38,033
+It gives each slab a score, a single number where higher means more suspicious.
+
+47
+00:04:38,033 --> 00:04:48,397
+A study has many slabs but only one label, so I combine them with top k pooling: the study score is the mean of its ten highest slab scores.
+
+48
+00:04:48,397 --> 00:04:53,802
+That way a bleed visible on only a few slabs can still decide the result.
+
+49
+00:04:53,802 --> 00:05:00,539
+This chart from the app shows each slab's score along the scan, with the top ten filled in.
+
+50
+00:05:00,539 --> 00:05:04,981
+It shows which slabs drove the score, not where anything is.
+
+51
+00:05:04,981 --> 00:05:12,458
+Training details: bleeds are fewer than normals, so a weighted loss makes both classes count equally.
+
+52
+00:05:12,458 --> 00:05:21,416
+I stop training when the validation loss stops improving, and I choose the learning rate and ten on validation data only.
+
+53
+00:05:21,416 --> 00:05:29,486
+I train three times with different random seeds and average the three scores, so no single lucky run decides.
+
+54
+00:05:30,186 --> 00:05:32,345
+A score is not a probability.
+
+55
+00:05:32,345 --> 00:05:43,292
+Calibration turns it into one that can be trusted: when the model says seventy percent, about seventy in a hundred of those scans should be bleeds.
+
+56
+00:05:43,292 --> 00:05:50,217
+I use Platt scaling, a tiny logistic formula with two numbers fitted on validation data only.
+
+57
+00:05:50,217 --> 00:05:56,993
+The scale is point nine six three seven and the shift is minus one point two zero nine two.
+
+58
+00:05:56,993 --> 00:06:04,663
+The example is a real validation study: score two point six three becomes probability point seven nine.
+
+59
+00:06:04,663 --> 00:06:10,695
+Platt scaling never changes the order of scores, so it cannot change the ranking.
+
+60
+00:06:10,695 --> 00:06:13,823
+Two cutoffs turn probabilities into tiers.
+
+61
+00:06:13,823 --> 00:06:21,716
+Routine is below point one four nine: that cutoff keeps ninety five percent of validation bleeds above it.
+
+62
+00:06:21,716 --> 00:06:29,759
+Urgent is at or above point six one two: the point where ninety percent of validation normals fall below it.
+
+63
+00:06:29,759 --> 00:06:32,141
+Everything between is uncertain.
+
+64
+00:06:32,141 --> 00:06:37,354
+I fixed these rules on validation data before any test result existed.
+
+65
+00:06:38,054 --> 00:06:39,240
+Now the results.
+
+66
+00:06:39,240 --> 00:06:47,763
+A U C is the chance that the model gives a randomly chosen bleed a higher score than a randomly chosen normal scan.
+
+67
+00:06:47,763 --> 00:06:50,876
+Point five is guessing and one is perfect.
+
+68
+00:06:50,876 --> 00:06:59,177
+On the internal Toshiba test the A U C was point eight one six, and on the other scanners point seven six seven.
+
+69
+00:06:59,177 --> 00:07:10,072
+Each has a ninety five percent confidence interval, made by bootstrap: I resample the studies thousands of times and see how much the number moves.
+
+70
+00:07:10,072 --> 00:07:20,225
+The drop is point zero four nine, but its interval runs from minus point zero eight two to plus point one seven one, so it includes zero.
+
+71
+00:07:20,225 --> 00:07:27,044
+With only seventy eight and one hundred seventy five studies, I cannot say there was a drop.
+
+72
+00:07:27,044 --> 00:07:34,974
+For calibration I use E C E, the average gap between stated percentage and real share, where zero is ideal.
+
+73
+00:07:34,974 --> 00:07:43,053
+It was point one five seven on Toshiba and point one two five on the other scanners, so it did not get worse.
+
+74
+00:07:43,053 --> 00:07:55,356
+Refitting Platt scaling on the new scanners, using cross fitting, which means never scoring a study with a fit that saw it, brought E C E down to point zero six five.
+
+75
+00:07:55,356 --> 00:08:05,658
+The calibration slope, where one is ideal, went from point eight six nine to point seven zero nine to point nine five six after the repair.
+
+76
+00:08:05,658 --> 00:08:08,030
+Hypothesis one is not supported.
+
+77
+00:08:08,730 --> 00:08:11,242
+The most important check is this.
+
+78
+00:08:11,242 --> 00:08:19,921
+I built a model that sees no image at all, only the scanner model, the convolution kernel and the slice thickness.
+
+79
+00:08:19,921 --> 00:08:27,687
+It scored an A U C of point eight one three, almost identical to my image model's point eight one six.
+
+80
+00:08:27,687 --> 00:08:36,518
+The difference is point zero zero three, with an interval from minus point one zero four to plus point one one five.
+
+81
+00:08:36,518 --> 00:08:41,391
+So I cannot show that the image model beats scan settings alone.
+
+82
+00:08:41,391 --> 00:08:49,233
+In this dataset, bleeds and normals were collected in separate batches, so settings can leak the label.
+
+83
+00:08:49,233 --> 00:08:51,212
+This is called a shortcut.
+
+84
+00:08:51,212 --> 00:09:02,937
+When I compare only scans with the same settings, the A U C drops to point seven five five, a hint, not proof, that part of the score comes from settings.
+
+85
+00:09:02,937 --> 00:09:05,906
+The lesson: a good A U C is not enough.
+
+86
+00:09:05,906 --> 00:09:09,560
+Always check what a model without images can do.
+
+87
+00:09:10,260 --> 00:09:14,192
+I also built a small app, running only on this laptop.
+
+88
+00:09:14,192 --> 00:09:25,188
+Demo mode shows saved validation studies as a report card: the score, the calibrated probability, and the tier, always as a word, a shape and a colour.
+
+89
+00:09:25,188 --> 00:09:35,746
+The card shows the top slabs, a chart that places the study among the validation studies, and where the probability sits against the two cutoffs.
+
+90
+00:09:35,746 --> 00:09:40,552
+It never says a bleed was found and never shows the dataset label.
+
+91
+00:09:40,552 --> 00:09:43,246
+Live mode scores a real DICOM folder.
+
+92
+00:09:43,246 --> 00:09:53,149
+It runs the exact preprocessing and feature code from my notebooks on the processor, then the same three heads, Platt scaling and tiers.
+
+93
+00:09:53,149 --> 00:09:55,115
+It takes about ten seconds.
+
+94
+00:09:55,115 --> 00:10:10,334
+Live scores differ from the saved scores by a few hundredths, because the original features were computed on a graphics card in half precision, and I traced the gap to that step rather than adjusting anything.
+
+95
+00:10:10,334 --> 00:10:16,159
+Studies from the two sealed test sets are refused before a single pixel is read.
+
+96
+00:10:16,859 --> 00:10:21,824
+The worklist shows a simulated queue of ten validation studies.
+
+97
+00:10:21,824 --> 00:10:26,317
+Sorted by calibrated probability, the highest come first.
+
+98
+00:10:26,317 --> 00:10:30,573
+The F I F O view shows the same rows in arrival order.
+
+99
+00:10:30,573 --> 00:10:39,164
+When I add the scan I just scored, it lands fourth, because three studies have slightly higher probabilities.
+
+100
+00:10:39,164 --> 00:10:41,923
+Clicking a row opens its full card.
+
+101
+00:10:41,923 --> 00:10:48,859
+This is illustrative: it shows no waiting times, because those come from the simulation.
+
+102
+00:10:49,559 --> 00:10:53,513
+Does a better ranking really get bleeds read sooner?
+
+103
+00:10:53,513 --> 00:10:56,479
+To test that I simulate a reading room.
+
+104
+00:10:56,479 --> 00:11:04,388
+Scans arrive at random, readers take a random time to read each one, and a policy decides who goes next.
+
+105
+00:11:04,388 --> 00:11:08,799
+Every hospital number is an assumption, not a measurement.
+
+106
+00:11:08,799 --> 00:11:18,685
+The main setting has two readers, busy eighty five percent of the time, ten percent bleeds, and a median read time of ten minutes.
+
+107
+00:11:18,685 --> 00:11:25,301
+I simulate two thousand arrivals, fifty times, with the same arrivals for every policy.
+
+108
+00:11:25,301 --> 00:11:27,431
+That is called paired seeds.
+
+109
+00:11:27,431 --> 00:11:35,796
+The outcome is the ninety fifth percentile wait of bleeds: the wait that only the slowest five percent exceed.
+
+110
+00:11:35,796 --> 00:11:40,587
+With first come first served it is sixty one point six minutes.
+
+111
+00:11:40,587 --> 00:11:52,298
+With an AI of quality point eight, it falls by forty one point two minutes, with an interval from minus forty six point six to minus thirty six point two.
+
+112
+00:11:52,298 --> 00:11:58,915
+A random AI, A U C point five, makes the slowest bleeds wait twenty two minutes longer.
+
+113
+00:11:58,915 --> 00:12:05,987
+The break-even A U C is the lowest quality at which AI ordering clearly wins: point six zero.
+
+114
+00:12:05,987 --> 00:12:12,071
+Across all the settings I tried it stayed between point five and point six five.
+
+115
+00:12:12,071 --> 00:12:17,318
+My model sits at point seven seven to point eight two, well above it.
+
+116
+00:12:17,318 --> 00:12:20,816
+So hypothesis two is supported, in simulation.
+
+117
+00:12:20,816 --> 00:12:25,151
+In the app's Queue lab you can move the sliders yourself.
+
+118
+00:12:25,151 --> 00:12:36,786
+Here, with fifteen percent bleeds and thirteen minute reads, a setting I never saved, the simulator runs live and the break-even is still point six zero.
+
+119
+00:12:37,486 --> 00:12:44,938
+Hypothesis three asked whether repairing calibration on the new scanners wins back lost benefit.
+
+120
+00:12:44,938 --> 00:12:46,491
+First I need a loss.
+
+121
+00:12:46,491 --> 00:12:52,157
+B zero is the minutes saved on the internal scores, twenty one point six.
+
+122
+00:12:52,157 --> 00:13:02,093
+B one is the minutes saved on the shifted scores with the original calibration: twenty three point two, slightly more, not less.
+
+123
+00:13:02,093 --> 00:13:07,604
+So nothing was lost, and the rule says the hypothesis cannot be tested.
+
+124
+00:13:07,604 --> 00:13:15,910
+B two, after recalibrating, was thirteen point three: the repair made bleeds wait about ten minutes longer.
+
+125
+00:13:15,910 --> 00:13:20,335
+The reason is that fewer scans crossed the Urgent cutoff.
+
+126
+00:13:20,335 --> 00:13:24,759
+Better probabilities need cutoffs that are checked again.
+
+127
+00:13:24,759 --> 00:13:33,298
+When I re-derived the cutoffs too, as a post hoc, exploratory step, the benefit became twenty six point eight.
+
+128
+00:13:33,998 --> 00:13:35,056
+To summarize.
+
+129
+00:13:35,056 --> 00:13:44,746
+Hypothesis one was not supported, hypothesis two was supported in simulation, and hypothesis three could not be tested.
+
+130
+00:13:44,746 --> 00:13:45,723
+Two lessons.
+
+131
+00:13:45,723 --> 00:13:51,911
+First, a good A U C is not enough: check what a model without images can do.
+
+132
+00:13:51,911 --> 00:14:01,926
+Second, better calibrated is not automatically faster for patients: whenever probabilities change, check the cutoffs again.
+
+133
+00:14:01,926 --> 00:14:03,555
+The limits are real.
+
+134
+00:14:03,555 --> 00:14:18,862
+The test sets are small, the data is from one city, bleeds and normals came in separate batches, my report checks had no doctor, and the queue results are simulations with assumed numbers.
+
+135
+00:14:18,862 --> 00:14:23,992
+The next step is a second hospital, with doctor checked labels.
+
+136
+00:14:23,992 --> 00:14:25,865
+Thank you for watching.

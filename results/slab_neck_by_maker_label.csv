@@ -1,0 +1,9 @@
+maker,label,n_slabs,brain_slabs,neck_slabs,neck_mm,above_brain_slabs,studies
+GE MEDICAL SYSTEMS,bleed,44.0,18.5,11.5,50.0,6.0,56
+GE MEDICAL SYSTEMS,normal,42.0,19.0,8.0,40.0,6.0,25
+Philips,bleed,35.5,19.0,5.0,25.1,5.0,12
+Philips,normal,38.0,19.0,9.0,45.0,6.0,7
+SIEMENS,bleed,40.5,17.0,8.0,40.0,6.0,36
+SIEMENS,normal,38.0,20.0,7.0,35.0,6.0,39
+TOSHIBA,bleed,38.0,19.0,7.0,35.1,5.0,206
+TOSHIBA,normal,38.0,20.0,7.0,35.0,6.0,318

@@ -1,0 +1,10 @@
+batch,ICH,studies,with_report,tier1_any,tier2_not_negated,tier3_not_extracranial
+0_100,hemorrhage,50,49,49,48,48
+0_100,normal,50,49,48,3,0
+100_200,normal,100,99,99,10,4
+200_300,normal,100,100,99,6,3
+300_400,normal,100,99,97,11,6
+400_500,normal,100,100,98,9,6
+500_600,hemorrhage,100,100,100,94,94
+600_700,hemorrhage,100,99,97,93,93
+700_800,hemorrhage,100,98,98,95,95

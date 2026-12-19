@@ -1,0 +1,10 @@
+# Demo app only. Install once, with internet:
+#   python -m pip install --target .pydeps_app -r app/requirements.txt
+gradio==6.31.0
+pydicom==3.0.2   # live mode only: reads DICOM files
+
+# Live mode also needs the torchvision ResNet50 IMAGENET1K_V2 weights file (not a package):
+#   ~/.cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth  (102,540,417 bytes, SHA-256 starts 11ad3fa6)
+
+# Already in .pydeps from the analysis (listed for completeness, not reinstalled):
+# torch (CPU), numpy, pandas, PyYAML, scikit-learn, scipy, Pillow

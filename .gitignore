@@ -1,0 +1,19 @@
+.pydeps/
+data/audit_raw/
+features/
+__pycache__/
+reports/report_review_list.xlsx
+data/test_run/
+data/full_run/
+data/features/
+.pydeps_app/
+
+.pydeps*/
+*.zip
+
+# never publish: browser profiles, render leftovers, unmasked screenshots
+**/edge_profile*/
+video/work/
+deck/assets/raw/
+deck/build/shots/
+~$*

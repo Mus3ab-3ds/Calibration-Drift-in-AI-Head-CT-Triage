@@ -1,0 +1,16 @@
+{
+  "lr": 0.001,
+  "k": 5,
+  "threshold": 0.01,
+  "max_slabs": 48,
+  "weight_decay": 0.0001,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "chosen_by": "mean validation AUC across seeds, then validation loss",
+  "epochs_seed0": 50,
+  "epochs_seed1": 71,
+  "epochs_seed2": 69
+}

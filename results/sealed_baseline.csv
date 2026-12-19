@@ -1,0 +1,6 @@
+quantity,estimate
+Image model AUC (internal test),0.816
+Metadata baseline AUC (internal test),"0.813 [0.708, 0.904]"
+Difference (image - baseline),"0.003 [-0.104, 0.115]"
+Pooled within-group AUC,"0.755 [0.554, 0.926]"
+"Conditions met (diff >= 0.05, diff CI > 0, pooled CI > 0.50)","[False, False, True]"

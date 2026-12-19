@@ -1,0 +1,6 @@
+{
+  "scale": 0.9637205212001516,
+  "bias": -1.2092445183604945,
+  "fitted_on": "validation",
+  "score": "mean of seed logits"
+}

@@ -1,0 +1,4 @@
+quantity,estimate
+AUC drop (internal - shifted),"0.049 [-0.082, 0.171]"
+ECE rise (shifted - internal),"-0.032 [-0.131, 0.041]"
+Brier rise (shifted - internal),"0.030 [-0.029, 0.089]"

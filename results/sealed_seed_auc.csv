@@ -1,0 +1,3 @@
+set,seed0_auc,seed1_auc,seed2_auc,min,max,sd,ensemble_auc
+internal,0.819,0.807,0.814,0.807,0.819,0.005,0.816
+shifted,0.767,0.759,0.775,0.759,0.775,0.006,0.767

@@ -1,0 +1,4 @@
+metric,internal test (Toshiba),shifted set (other makers)
+ECE (0 is ideal),"0.157 [0.122, 0.254]","0.125 [0.085, 0.194]"
+Calibration slope (1 is ideal),"0.869 [0.391, 2.059]","0.709 [0.501, 0.974]"
+Calibration intercept (0 is ideal),"-0.091 [-0.647, 0.646]","-0.253 [-0.656, 0.117]"
